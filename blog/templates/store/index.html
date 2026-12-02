@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atirlar Mini-Marketi</title>
+    {% if recaptcha_public_key %}
+    <script src="https://www.google.com/recaptcha/api.js?render={{ recaptcha_public_key }}"></script>
+    {% endif %}
+    <style>
+        :root {
+            --bg-1: #0f172a;
+            --bg-2: #1e1b4b;
+            --glass: rgba(255, 255, 255, 0.07);
+            --glass-hover: rgba(255, 255, 255, 0.12);
+            --border: rgba(255, 255, 255, 0.14);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #a855f7;
+            --accent-2: #ec4899;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-1: #f1f5f9;
+                --bg-2: #ede9fe;
+                --glass: rgba(255, 255, 255, 0.72);
+                --glass-hover: rgba(255, 255, 255, 0.9);
+                --border: rgba(15, 23, 42, 0.1);
+                --text: #0f172a;
+                --muted: #475569;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            color: var(--text);
+            background: radial-gradient(circle at 15% 15%, var(--bg-2), var(--bg-1) 70%);
+            padding: 36px 18px 80px;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        header h1 {
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--muted);
+            margin-top: 8px;
+            font-size: 1rem;
+        }
+
+        .alerts {
+            margin-bottom: 24px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .alert {
+            padding: 14px 18px;
+            border-radius: 16px;
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            font-weight: 500;
+        }
+
+        .alert.success {
+            background: rgba(34, 197, 94, 0.16);
+            border-color: rgba(34, 197, 94, 0.35);
+        }
+
+        .alert.error {
+            background: rgba(239, 68, 68, 0.16);
+            border-color: rgba(239, 68, 68, 0.35);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 18px;
+            margin-bottom: 36px;
+        }
+
+        .card {
+            position: relative;
+            background: var(--glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .card:hover {
+            background: var(--glass-hover);
+            transform: translateY(-3px);
+        }
+
+        .card.selected {
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px -10px rgba(168, 85, 247, 0.45);
+        }
+
+        .card img {
+            width: 100%;
+            height: 185px;
+            object-fit: cover;
+            border-radius: 15px;
+            background: rgba(148, 163, 184, 0.12);
+        }
+
+        .placeholder-img {
+            width: 100%;
+            height: 185px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.15));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .brand {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+
+        .name {
+            font-size: 1.12rem;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 6px;
+        }
+
+        .price {
+            font-weight: 700;
+            font-size: 1.02rem;
+        }
+
+        .check-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .order-box {
+            background: var(--glass);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            padding: 28px;
+        }
+
+        .order-box h2 {
+            font-size: 1.35rem;
+            margin-bottom: 18px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        label.field-label {
+            display: block;
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-bottom: 7px;
+        }
+
+        input[type="text"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input[type="text"]:focus,
+        input[type="tel"]:focus {
+            border-color: var(--accent);
+        }
+
+        .summary {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .total-box span {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .total-box strong {
+            font-size: 1.35rem;
+        }
+
+        button.submit-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s ease, transform 0.15s ease;
+        }
+
+        button.submit-btn:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            background: var(--glass);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Essence &amp; Aroma</h1>
+            <p>Yoqqan atirlarni tanlang va buyurtma qoldiring — darhol bog‘lanamiz</p>
+        </header>
+
+        {% if messages %}
+        <div class="alerts">
+            {% for message in messages %}
+            <div class="alert {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form id="order-form" method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="g-recaptcha-response" id="g-recaptcha-response">
+
+            {% if perfumes %}
+            <div class="grid">
+                {% for perfume in perfumes %}
+                <div class="card" data-price="{{ perfume.price }}">
+                    <div>
+                        {% if perfume.image %}
+                        <img src="{{ perfume.image.url }}" alt="{{ perfume.name }}">
+                        {% else %}
+                        <div class="placeholder-img">Rasm kiritilmagan</div>
+                        {% endif %}
+                        <div class="brand" style="margin-top: 12px;">{{ perfume.brand|default:"Original" }}</div>
+                        <div class="name">{{ perfume.name }}</div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="price">{{ perfume.price }} so'm</div>
+                        <label class="check-wrap" onclick="event.stopPropagation();">
+                            <input type="checkbox" name="perfumes" value="{{ perfume.id }}" class="perfume-check">
+                            <span>Tanlash</span>
+                        </label>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                Hozircha atirlar qo‘shilmagan. Admin paneldan atir qo‘shing.
+            </div>
+            {% endif %}
+
+            <div class="order-box">
+                <h2>Buyurtma qoldirish</h2>
+                <div class="form-row">
+                    <div>
+                        <label class="field-label" for="customer_name">Ismingiz (ixtiyoriy)</label>
+                        <input type="text" id="customer_name" name="customer_name" placeholder="Masalan: Sardor">
+                    </div>
+                    <div>
+                        <label class="field-label" for="phone">Telefon raqamingiz *</label>
+                        <input type="tel" id="phone" name="phone" placeholder="+998 90 123 45 67" required>
+                    </div>
+                </div>
+
+                <div class="summary">
+                    <div class="total-box">
+                        <span>Jami summa (<span id="selected-count">0</span> ta atir)</span>
+                        <strong id="total-price">0 so'm</strong>
+                    </div>
+                    <button type="submit" class="submit-btn" id="submit-btn">Buyurtma berish</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const cards = document.querySelectorAll('.card');
+        const checkboxes = document.querySelectorAll('.perfume-check');
+        const totalPriceEl = document.getElementById('total-price');
+        const selectedCountEl = document.getElementById('selected-count');
+        const orderForm = document.getElementById('order-form');
+        const recaptchaInput = document.getElementById('g-recaptcha-response');
+
+        function updateSummary() {
+            let total = 0;
+            let count = 0;
+
+            cards.forEach(card => {
+                const cb = card.querySelector('.perfume-check');
+                const price = parseInt(card.dataset.price, 10) || 0;
+                if (cb && cb.checked) {
+                    total += price;
+                    count += 1;
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+
+            totalPriceEl.textContent = total.toLocaleString('ru-RU').replace(/,/g, ' ') + " so'm";
+            selectedCountEl.textContent = count;
+        }
+
+        cards.forEach(card => {
+            card.addEventListener('click', () => {
+                const cb = card.querySelector('.perfume-check');
+                if (cb) {
+                    cb.checked = !cb.checked;
+                    updateSummary();
+                }
+            });
+        });
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', updateSummary);
+        });
+
+        orderForm.addEventListener('submit', function (e) {
+            const anyChecked = Array.from(checkboxes).some(cb => cb.checked);
+            if (!anyChecked) {
+                e.preventDefault();
+                alert("Iltimos, kamida bitta atirni tanlang!");
+                return;
+            }
+
+            if (typeof grecaptcha !== 'undefined' && "{{ recaptcha_public_key }}") {
+                e.preventDefault();
+                grecaptcha.ready(function () {
+                    grecaptcha.execute("{{ recaptcha_public_key }}", { action: 'order_submit' }).then(function (token) {
+                        recaptchaInput.value = token;
+                        orderForm.submit();
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
